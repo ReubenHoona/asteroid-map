@@ -208,6 +208,42 @@ Item {
             verify(shownNav(), "a new trip opens the screen")
         }
 
+        // ------------------------------------------------ R7 D-02: End Navigation with a phone that can
+        function test_end_navigation() {
+            startPlain()
+            DBusLog.replies[assistant + ".Actions"] = ["nav", "navend", "convs"]
+            DBusLog.replies[assistant + ".Act"] = true
+            navEvent(turn)
+            settle()
+            verify(shownNav())
+            // asked once, when the trip started
+            compare(DBusLog.of("Actions").length, 1)
+            tryCompare(named("navExit"), "text", "End Navigation")
+            compare(named("navExit").containerColor, Theme.color.error)
+            tapExit()
+            popped()
+            compare(shownNav(), undefined, "the trip screen goes at once")
+            var acts = DBusLog.of("Act")
+            compare(acts.length, 1)
+            compare(JSON.parse(acts[0].args[1]).a, "navend")
+            // the phone's end follows
+            navEvent({ st: "end" })
+            verify(!link().navigating)
+        }
+
+        function test_exit_with_an_older_phone() {
+            startPlain()
+            // a Gadgetbridge before R7: no navend
+            DBusLog.replies[assistant + ".Actions"] = ["nav", "convs"]
+            navEvent(turn)
+            settle()
+            compare(named("navExit").text, "Exit")
+            tapExit()
+            popped()
+            compare(DBusLog.of("Act").length, 0, "nothing asked of the phone")
+            verify(link().navigating, "the phone goes on navigating")
+        }
+
         // ------------------------------------------------ opened by the launcher for a trip
         function test_opened_for_a_trip() {
             var st = JSON.parse(JSON.stringify(turn))

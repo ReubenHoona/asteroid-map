@@ -11,6 +11,8 @@ import Nemo.DBus
 //   - act(): the phone's actions, as the launcher's assistant sends them ("nav": the phone's Google
 //     Maps starts the trip; one ActResult per Act, er "no-phone" when no phone is there, "old-app"
 //     for a Gadgetbridge without the action)
+//   - canEnd: the phone ends its own trip when asked (its act "navend", R7 D-02), asked of btsyncd's
+//     Actions when a trip starts; endTrip() asks it
 //   - trip: the phone's turn by turn navigation, the PhoneEvent "nav" ({"st":"nav","ins","di","dm",
 //     "act","eta","tt","dt","pc"} or {"st":"end"}), and at start the last one btsyncd has
 //     (PhoneEventState "nav", with its age; an older btsyncd has no such method and the trip shows
@@ -31,6 +33,8 @@ Item {
     //! btsyncd answered the question at start (or has no such method): the trip is as known as it gets
     property bool stateKnown: false
     readonly property int staleMs: 600000
+    //! the phone can end the trip (it lists the act navend)
+    property bool canEnd: false
 
     //! a trip began (atStart: btsyncd's state at start said so, else a turn came)
     signal tripStarted(bool atStart)
@@ -83,6 +87,7 @@ Item {
             if (fresh) {
                 if (was)
                     tripEnded()
+                checkActions()
                 tripStarted(!!atStart)
             }
         } else if (o.st === "end") {
@@ -110,6 +115,17 @@ Item {
             stateKnown = true
             stateChecked(false)
         })
+    }
+
+    //! whether the phone can end its trip (once a trip: the list is btsyncd's, in memory)
+    function checkActions() {
+        relay.typedCall("Actions", [], function (list) {
+            link.canEnd = !!list && list.indexOf("navend") >= 0
+        }, function () { link.canEnd = false })
+    }
+    //! the phone's Google Maps ends its trip (R7 D-02); cb(result) as act's
+    function endTrip(cb) {
+        act({ a: "navend" }, cb || function () {})
     }
 
     // ---- the phone's actions ----

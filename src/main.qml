@@ -132,6 +132,13 @@ Application {
             return
         pageStack.push(navigationPage)
     }
+    // End Navigation (a phone that can, R7 D-02): the phone ends its trip, and the trip screen goes at
+    // once (the phone's end follows); Exit (an older phone): the phone goes on navigating
+    function endOrExitTrip() {
+        if (phoneLink.canEnd)
+            phoneLink.endTrip()
+        exitTrip()
+    }
     // Exit: the trip screen goes, the page under it shows; opened for the trip: the home (the phone
     // goes on navigating)
     function exitTrip() {
@@ -243,7 +250,8 @@ Application {
         id: navigationPage
         NavigationPage {
             link: phoneLink
-            onExitClicked: app.exitTrip()
+            canEnd: phoneLink.canEnd
+            onExitClicked: app.endOrExitTrip()
         }
     }
 }

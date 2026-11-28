@@ -12,10 +12,12 @@ import org.asteroid.controls
 // navigation_eta_and_distance). Before the first turn "Starting navigation…"
 // (INITIAL_NOTIFICATION_CONTENT_TITLE), at the end "Arrived" (arrived), off the route "Rerouting..."
 // (DA_REROUTING). There is no route map: the watch has no route, and the position would cost the GPS.
-// The step fills the screen; scrolled under it is Exit (stock's trip summary: exit_navigation_session,
-// the red exit chip, 52 dp high).
+// The step fills the screen; scrolled under it is the red exit chip, 52 dp high (stock's trip summary).
 //
-// Exit leaves the trip screen; the phone goes on navigating (the watch cannot end the phone's trip).
+// With a phone that can end its trip (Gadgetbridge's act navend, R7 D-02) the chip is stock's
+// "End Navigation" (end_navigation, szp.java:142): it ends the phone's Google Maps navigation, and the
+// trip screen goes with it. With an older phone it is "Exit" (exit_navigation_session): it leaves the
+// trip screen, and the phone goes on navigating.
 // Nothing animates and nothing polls: the page changes when a turn comes (PhoneLink.trip).
 Item {
     id: page
@@ -28,6 +30,8 @@ Item {
     property var link: null
 
     signal exitClicked()
+    //! the phone can end its trip (PhoneLink.canEnd): the chip is End Navigation
+    property bool canEnd: false
 
     readonly property var trip: link ? link.trip : null
     readonly property string act: trip && trip.act !== undefined ? String(trip.act) : ""
@@ -174,8 +178,11 @@ Item {
             minimumHeight: Theme.dp(52)
             containerColor: Theme.color.error
             contentColor: Theme.color.onError
-            //% "Exit"
-            text: qsTrId("id-map-nav-exit")
+            text: page.canEnd ?
+                      //% "End Navigation"
+                      qsTrId("id-map-nav-end") :
+                      //% "Exit"
+                      qsTrId("id-map-nav-exit")
             onClicked: page.exitClicked()
         }
     }

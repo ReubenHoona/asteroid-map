@@ -349,7 +349,7 @@ Item {
                             "id-map-dir-no-maps", "id-map-dir-no-phone", "id-map-dir-old-app", "id-map-directions",
                             "id-map-edit-waypoint", "id-map-enable-location", "id-map-home", "id-map-made-by",
                             "id-map-mode-cycling", "id-map-mode-driving", "id-map-mode-transit", "id-map-mode-walking",
-                            "id-map-nav-arrived", "id-map-nav-eta", "id-map-nav-eta-distance", "id-map-nav-exit",
+                            "id-map-nav-arrived", "id-map-nav-end", "id-map-nav-eta", "id-map-nav-eta-distance", "id-map-nav-exit",
                             "id-map-nav-rerouting", "id-map-nav-starting", "id-map-navigating", "id-map-north-up",
                             "id-map-odbl", "id-map-open-map-view", "id-map-osm-credit", "id-map-recenter",
                             "id-map-search-hint", "id-map-settings", "id-map-settings-chip", "id-map-start-search",
