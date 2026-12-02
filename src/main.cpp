@@ -17,7 +17,14 @@
 
 #include <asteroidapp.h>
 
+#include "wifirequest.h"
+
 int main(int argc, char *argv[])
 {
-    return AsteroidApp::main(argc, argv);
+    // eos: Wi-Fi for the map's tiles while the map runs (eos-wifi-policy's network request; the policy
+    // turns Wi-Fi on for it only with the display on, as for the process it looked for before)
+    const int wifi = WifiRequest::take("map");
+    const int ret = AsteroidApp::main(argc, argv);
+    WifiRequest::drop(wifi);
+    return ret;
 }
